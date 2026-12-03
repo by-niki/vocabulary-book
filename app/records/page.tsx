@@ -24,14 +24,13 @@ function LevelChart({ byLevel }: { byLevel: Record<string, number> }) {
               <span style={{ fontSize: 13, fontWeight: 600 }}>{n}</span>
               {h > 0 && (
                 <svg aria-hidden="true" width="36" height={h} style={{ overflow: "visible" }}>
-                  <rect x="1" y="1" width="34" height={h + 6} rx="7" fill="#6E9A5F" stroke="#2B2523" strokeWidth="2" filter="url(#crayonBtn)" />
+                  <rect x="1" y="1" width="34" height={h - 2} rx="7" fill="#6E9A5F" stroke="#2B2523" strokeWidth="2" filter="url(#crayonBtn)" />
                 </svg>
               )}
             </div>
           );
         })}
       </div>
-      <div aria-hidden="true" style={{ height: 2.5, borderRadius: 2, background: "#2B2523" }} />
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${levels.length}, minmax(0, 1fr))`, padding: "6px 4px 0" }}>
         {levels.map((l) => (
           <span key={l} style={{ fontSize: 13, fontWeight: 700, textAlign: "center" }}>{l}</span>
