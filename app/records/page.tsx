@@ -171,7 +171,7 @@ function RecordsInner() {
   return (
     <main className="screen">
       <Grain />
-      <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 16, padding: "30px 24px 20px", minHeight: 0, overflowY: "auto" }}>
+      <div className="gnb-pad" style={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 16, padding: "30px 24px 20px", minHeight: 0, overflowY: "auto" }}>
         <h1 className="big" style={{ fontSize: 26 }}>Records</h1>
         <div role="group" aria-label="Record type" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 4, padding: 4, borderRadius: 14, background: "#D9C8B4", flexShrink: 0 }}>
           {seg("done", "Done")}

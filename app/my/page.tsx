@@ -66,7 +66,7 @@ export default function MyPage() {
   return (
     <main className="screen">
       <Grain />
-      <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 20, padding: "30px 24px 20px", minHeight: 0, overflowY: "auto" }}>
+      <div className="gnb-pad" style={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 20, padding: "30px 24px 20px", minHeight: 0, overflowY: "auto" }}>
         <h1 className="big" style={{ fontSize: 26 }}>My</h1>
 
         <section

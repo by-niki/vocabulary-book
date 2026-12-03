@@ -53,7 +53,8 @@ a { color: var(--ink); }
 .big { font-family: var(--serif); font-weight: 900; line-height: 1.05; margin: 0; }
 
 /* Bird lane */
-.lane { position: relative; overflow: hidden; }
+/* Clip birds only sideways (walk in/out); let hops and heads show above and below */
+.lane { position: relative; overflow: hidden; overflow: clip visible; }
 .lane .walker { position: absolute; bottom: 6px; }
 @keyframes crossRL { 0% { transform: translateX(var(--from, 440px)); } 100% { transform: translateX(-170px); } }
 @keyframes crossLR { 0% { transform: translateX(-170px); } 100% { transform: translateX(var(--to, 440px)); } }
@@ -80,8 +81,16 @@ a { color: var(--ink); }
 @keyframes fall { 0% { transform: translateY(-40px) rotate(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(560px) rotate(540deg); opacity: 0; } }
 .confetti { position: absolute; top: 0; width: 10px; height: 16px; border-radius: 3px; animation: fall 2.2s ease-in 1 both; pointer-events: none; z-index: 5; }
 
-/* GNB */
-.gnb-wrap { display: flex; justify-content: center; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); }
+/* GNB — floats over the page with no background; content scrolls underneath */
+:root { --gnb-space: calc(104px + env(safe-area-inset-bottom)); }
+.gnb-wrap { display: flex; justify-content: center; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); pointer-events: none; }
+.screen > .gnb-wrap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; }
+.gnb-wrap .gnb { pointer-events: auto; }
+/* Scroll areas on GNB screens: leave room so the last item can scroll above the GNB */
+.gnb-pad { padding-bottom: var(--gnb-space) !important; }
+.gnb-pad-24 { padding-bottom: calc(var(--gnb-space) + 24px) !important; }
+/* Rows in a scrolling column must not squash (dividers collapsed to 0 on short screens) */
+.gnb-pad > * { flex-shrink: 0; }
 .gnb { position: relative; isolation: isolate; display: flex; align-items: center; gap: 6px; padding: 6px; }
 .gnb > svg.bg { position: absolute; left: 1.5px; top: 1.5px; width: calc(100% - 3px); height: calc(100% - 3px); overflow: visible; z-index: -1; pointer-events: none; }
 .gnb a { display: flex; align-items: center; justify-content: center; gap: 6px; height: 50px; width: 54px; border-radius: 999px; text-decoration: none; color: var(--ink2); font-weight: 600; font-size: 14px; }
