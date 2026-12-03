@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { GNB, Grain } from "../../../components/ui";
+
+type Upload = { file: string; added: number; skipped: number; at: number };
+const when = (t: number) =>
+  new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(t);
+
+export default function HistoryPage() {
+  const [uploads, setUploads] = useState<Upload[] | null>(null);
+  useEffect(() => {
+    fetch("/api/upload", { cache: "no-store" }).then((r) => r.json()).then((d) => setUploads(d.uploads));
+  }, []);
+  return (
+    <main className="screen">
+      <Grain />
+      <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 14, padding: "30px 24px 0", minHeight: 0 }}>
+        <div style={{ marginLeft: -10 }}>
+          <Link href="/my" aria-label="Back to My" style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>
+          </Link>
+        </div>
+        <h1 className="big" style={{ fontSize: 26, marginTop: -4 }}>Upload history</h1>
+        <section style={{ flexGrow: 1, minHeight: 0, overflowY: "auto", borderTop: "1.5px solid #E2D6C7", margin: "0 -24px", padding: "4px 24px 24px" }}>
+          {uploads?.length === 0 && <p style={{ color: "#5a4e48", fontSize: 14 }}>No uploads yet.</p>}
+          {uploads?.map((u, i) => (
+            <div key={u.at} style={{ display: "flex", flexDirection: "column", gap: 3, padding: "12px 0", borderTop: i ? "1.5px solid #E2D6C7" : undefined }}>
+              <span style={{ fontSize: 15, fontWeight: 700, overflowWrap: "anywhere" }}>{u.file}</span>
+              <span style={{ fontSize: 14, color: "#2B2523" }}>{u.added} added{u.skipped ? ` · ${u.skipped} skipped` : ""}</span>
+              <span style={{ fontSize: 13, color: "#5a4e48" }}>{when(u.at)}</span>
+            </div>
+          ))}
+        </section>
+      </div>
+      <GNB />
+    </main>
+  );
+}

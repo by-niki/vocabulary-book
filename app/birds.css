@@ -1,0 +1,41 @@
+@keyframes ibis-stepA{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+@keyframes ibis-stepB{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@keyframes ibis-peck{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-10deg) translateX(-2px)}}
+@keyframes ibis-bounce{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-3px)}}
+.ibis-legA{animation:ibis-stepA .8s ease-in-out infinite;transform-box:view-box;transform-origin:84px 80px}
+.ibis-legB{animation:ibis-stepB .8s ease-in-out infinite;transform-box:view-box;transform-origin:96px 80px}
+.ibis-peck{animation:ibis-peck .8s ease-in-out infinite;transform-box:view-box;transform-origin:60px 58px}
+.ibis-bounce{animation:ibis-bounce .8s ease-in-out infinite}
+@keyframes cockatoo-stepA{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+@keyframes cockatoo-stepB{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@keyframes cockatoo-nod{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-7deg)}}
+@keyframes cockatoo-crest{0%,70%,100%{transform:rotate(0deg)}80%{transform:rotate(14deg)}90%{transform:rotate(4deg)}}
+@keyframes cockatoo-bounce{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-3px)}}
+.cockatoo-legA{animation:cockatoo-stepA .7s ease-in-out infinite;transform-box:view-box;transform-origin:72px 104px}
+.cockatoo-legB{animation:cockatoo-stepB .7s ease-in-out infinite;transform-box:view-box;transform-origin:88px 104px}
+.cockatoo-nod{animation:cockatoo-nod .7s ease-in-out infinite;transform-box:view-box;transform-origin:66px 58px}
+.cockatoo-crest{animation:cockatoo-crest 2.8s ease-in-out infinite;transform-box:view-box;transform-origin:66px 26px}
+.cockatoo-bounce{animation:cockatoo-bounce .7s ease-in-out infinite}
+@keyframes gull-stepA{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-18deg)}}
+@keyframes gull-stepB{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+@keyframes gull-nod{0%,100%{transform:translateX(0)}40%{transform:translateX(-5px)}}
+@keyframes gull-bounce{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-2px)}}
+.gull-legA{animation:gull-stepA .45s ease-in-out infinite;transform-box:view-box;transform-origin:78px 84px}
+.gull-legB{animation:gull-stepB .45s ease-in-out infinite;transform-box:view-box;transform-origin:90px 84px}
+.gull-nod{animation:gull-nod .45s ease-in-out infinite}
+.gull-bounce{animation:gull-bounce .45s ease-in-out infinite}
+@keyframes magpie-stepA{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+@keyframes magpie-stepB{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@keyframes magpie-nod{0%,100%{transform:translateX(0) rotate(0deg)}30%{transform:translateX(-4px) rotate(-3deg)}}
+@keyframes magpie-bounce{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-3px)}}
+.magpie-legA{animation:magpie-stepA .75s ease-in-out infinite;transform-box:view-box;transform-origin:78px 88px}
+.magpie-legB{animation:magpie-stepB .75s ease-in-out infinite;transform-box:view-box;transform-origin:90px 88px}
+.magpie-nod{animation:magpie-nod .75s ease-in-out infinite;transform-box:view-box;transform-origin:64px 60px}
+.magpie-bounce{animation:magpie-bounce .75s ease-in-out infinite}
+@keyframes kookaburra-hop{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.05,.94)}40%{transform:translateY(-14px) scale(.97,1.03)}70%{transform:translateY(0) scale(1.04,.95)}80%{transform:translateY(0) scale(1,1)}}
+@keyframes kookaburra-laugh{0%,60%,100%{transform:rotate(0deg)}65%,75%,85%{transform:rotate(-16deg)}70%,80%,90%{transform:rotate(-4deg)}}
+.kookaburra-bounce{animation:kookaburra-hop .7s ease-in-out infinite;transform-box:view-box;transform-origin:50% 100%}
+.kookaburra-jaw{animation:kookaburra-laugh 2.8s ease-in-out infinite;transform-box:view-box;transform-origin:43px 55px}
+@keyframes egg-waddle{0%,100%{transform:rotate(-7deg)}25%{transform:translateY(-5px) rotate(0deg)}50%{transform:rotate(7deg)}75%{transform:translateY(-5px) rotate(0deg)}}
+.egg-bounce{animation:egg-waddle 0.7s ease-in-out infinite;transform-origin:50% 100%}
+@media (prefers-reduced-motion: reduce){[class*="-step"],[class*="-nod"],[class*="-peck"],[class*="-crest"],[class*="-bounce"],[class*="-jaw"],[class*="-leg"]{animation:none!important}}

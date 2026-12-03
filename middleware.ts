@@ -1,0 +1,15 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE, expectedToken } from "./lib/auth";
+
+export async function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  if (pathname === "/login" || pathname === "/api/login") return NextResponse.next();
+  const ok = req.cookies.get(COOKIE)?.value === (await expectedToken());
+  if (ok) return NextResponse.next();
+  if (pathname.startsWith("/api/")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  return NextResponse.redirect(new URL("/login", req.url));
+}
+
+export const config = {
+  matcher: ["/((?!_next/|favicon|icon|apple-icon|manifest).*)"],
+};
