@@ -187,72 +187,76 @@ export default function StudyPage() {
         {ok && <Confetti />}
         <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", padding: "30px 32px 40px", minHeight: 0 }}>
           <Header position={position} total={total} onClose={() => setExit(true)} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 20, minHeight: 0, overflowY: "auto" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 14px", borderRadius: 12, background: "#E4D9CB" }}>
-              <span style={{ flex: 1, minWidth: 0, fontSize: 15 }}>
-                <span style={{ color: "#5a4e48" }}>Your answer :</span> <b style={{ fontWeight: 700 }}>{result.answer}</b>
-              </span>
-              <svg role="img" aria-label={ok ? "Correct" : "Wrong"} viewBox="0 0 24 24" width="22" height="22" style={{ flexShrink: 0 }} fill="none" stroke={ok ? "#6E9A5F" : "#a8401c"} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                {ok ? <path d="M7.5 12.5l3 3 6-6.5" /> : (<><path d="M12 7v6" /><circle cx="12" cy="16.6" r="0.6" fill="#a8401c" /></>)}
-              </svg>
-            </div>
-            <FitWord text={result.word} sizes={[50, 42, 36, 30]} />
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {(result.pos || result.level) && (
-                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                  {result.pos && <span style={{ fontFamily: "var(--serif)", fontStyle: "italic", fontWeight: 600, fontSize: 15, color: "#5a4e48" }}>{result.pos}</span>}
-                  {result.level && <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.4, color: "#5a4e48" }}>{result.pos ? "· " : ""}{result.level}</span>}
+          {/* Birds sit on a layer under the text; long content scrolls over them */}
+          <div style={{ position: "relative", flexGrow: 1, minHeight: 0, display: "flex", flexDirection: "column", marginTop: 20 }}>
+            <div className="lane" style={{ position: "absolute", left: -17, right: -17, bottom: 0, height: 120, zIndex: 0, pointerEvents: "none" }}>
+              {ok && (
+                <div className="walker walk-lr" style={{ animationIterationCount: "infinite" }}>
+                  <Bird kind={card.stage} flip width={card.stage === "egg" ? 80 : 112} />
                 </div>
               )}
-              <ol style={{ margin: 0, paddingLeft: 26, display: "flex", flexDirection: "column", gap: 4, fontSize: 20, fontWeight: 600, lineHeight: 1.35 }}>
-                {result.meanings.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ol>
+              {!ok && !solo && (
+                <>
+                  <div className="walker" style={{ left: 40 }}>
+                    <div className="nod-r"><Bird kind={card.stage} flip width={card.stage === "egg" ? 76 : 120} /></div>
+                  </div>
+                  <div className="walker" style={{ right: 40 }}>
+                    <div className="nod-l"><Bird kind={card.next!} width={120} /></div>
+                  </div>
+                </>
+              )}
+              {solo && (
+                <>
+                  <div aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
+                    <span className="ha" style={{ left: 96, top: 30, fontSize: 22, ["--r" as string]: "-8deg", animationDelay: ".2s" }}>HA</span>
+                    <span className="ha" style={{ left: 58, top: 10, fontSize: 26, ["--r" as string]: "6deg", animationDelay: ".68s" }}>HA</span>
+                    <span className="ha" style={{ left: 22, top: 38, fontSize: 30, ["--r" as string]: "-12deg", animationDelay: "1.16s" }}>HA!</span>
+                  </div>
+                  <div className="walker" style={{ left: "50%", marginLeft: -66 }}>
+                    <Bird kind="kookaburra" width={132} />
+                  </div>
+                </>
+              )}
             </div>
-            {result.example && (
-              <>
-                <div aria-hidden="true" style={{ height: 2, borderRadius: 2, background: "#E2D6C7", flexShrink: 0 }} />
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.6, color: "#5a4e48" }}>EXAMPLE</span>
-                  <p lang="en" style={{ margin: 0, fontFamily: "var(--serif)", fontWeight: 600, fontSize: 17, lineHeight: 1.45 }}>
-                    <Highlight text={result.example} word={result.word} />
-                  </p>
-                  {result.exampleKo && <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#5a4e48" }}>{result.exampleKo}</p>}
-                </div>
-              </>
-            )}
-          </div>
 
-          <div className="lane" style={{ height: 120, margin: "auto -17px 0", flexShrink: 0 }}>
-            {ok && (
-              <div className="walker walk-lr" style={{ animationIterationCount: "infinite" }}>
-                <Bird kind={card.stage} flip width={card.stage === "egg" ? 80 : 112} />
+            <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 20, minHeight: 0, overflowY: "auto" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 14px", borderRadius: 12, background: "#E4D9CB" }}>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 15 }}>
+                  <span style={{ color: "#5a4e48" }}>Your answer :</span> <b style={{ fontWeight: 700 }}>{result.answer}</b>
+                </span>
+                <svg role="img" aria-label={ok ? "Correct" : "Wrong"} viewBox="0 0 24 24" width="22" height="22" style={{ flexShrink: 0 }} fill="none" stroke={ok ? "#6E9A5F" : "#a8401c"} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  {ok ? <path d="M7.5 12.5l3 3 6-6.5" /> : (<><path d="M12 7v6" /><circle cx="12" cy="16.6" r="0.6" fill="#a8401c" /></>)}
+                </svg>
               </div>
-            )}
-            {!ok && !solo && (
-              <>
-                <div className="walker" style={{ left: 40 }}>
-                  <div className="nod-r"><Bird kind={card.stage} flip width={card.stage === "egg" ? 76 : 120} /></div>
-                </div>
-                <div className="walker" style={{ right: 40 }}>
-                  <div className="nod-l"><Bird kind={card.next!} width={120} /></div>
-                </div>
-              </>
-            )}
-            {solo && (
-              <>
-                <div aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
-                  <span className="ha" style={{ left: 96, top: 30, fontSize: 22, ["--r" as string]: "-8deg", animationDelay: ".2s" }}>HA</span>
-                  <span className="ha" style={{ left: 58, top: 10, fontSize: 26, ["--r" as string]: "6deg", animationDelay: ".68s" }}>HA</span>
-                  <span className="ha" style={{ left: 22, top: 38, fontSize: 30, ["--r" as string]: "-12deg", animationDelay: "1.16s" }}>HA!</span>
-                </div>
-                <div className="walker" style={{ left: "50%", marginLeft: -66 }}>
-                  <Bird kind="kookaburra" width={132} />
-                </div>
-              </>
-            )}
+              <FitWord text={result.word} sizes={[50, 42, 36, 30]} />
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {(result.pos || result.level) && (
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                    {result.pos && <span style={{ fontFamily: "var(--serif)", fontStyle: "italic", fontWeight: 600, fontSize: 15, color: "#5a4e48" }}>{result.pos}</span>}
+                    {result.level && <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.4, color: "#5a4e48" }}>{result.pos ? "· " : ""}{result.level}</span>}
+                  </div>
+                )}
+                <ol style={{ margin: 0, paddingLeft: 26, display: "flex", flexDirection: "column", gap: 4, fontSize: 20, fontWeight: 600, lineHeight: 1.35 }}>
+                  {result.meanings.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ol>
+              </div>
+              {result.example && (
+                <>
+                  <div aria-hidden="true" style={{ height: 2, borderRadius: 2, background: "#E2D6C7", flexShrink: 0 }} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.6, color: "#5a4e48" }}>EXAMPLE</span>
+                    <p lang="en" style={{ margin: 0, fontFamily: "var(--serif)", fontWeight: 600, fontSize: 17, lineHeight: 1.45 }}>
+                      <Highlight text={result.example} word={result.word} />
+                    </p>
+                    {result.exampleKo && <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#5a4e48" }}>{result.exampleKo}</p>}
+                  </div>
+                </>
+              )}
+            </div>
+
           </div>
 
           <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
@@ -281,16 +285,16 @@ export default function StudyPage() {
       <Frame />
       <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", padding: "30px 32px 40px", minHeight: 0 }}>
         <Header position={position} total={total} onClose={() => setExit(true)} />
-        <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", flexShrink: 0 }}>
+        <div style={{ position: "relative", zIndex: 1, marginTop: "auto", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", flexShrink: 0 }}>
           <FitWord text={card.word} sizes={[58, 48, 40, 34]} />
         </div>
-        <div className="lane front-lane" style={{ height: 130, margin: "40px -17px 0", top: 32, flexShrink: 1, minHeight: 0 }}>
+        <div className="lane front-lane" style={{ height: 130, margin: "40px -17px 0", top: 32, flexShrink: 1, minHeight: 0, zIndex: 0, pointerEvents: "none" }}>
           <div className="walker walk-rl">
             <Bird kind={card.stage} width={card.stage === "egg" ? 92 : 124} />
           </div>
         </div>
         <form
-          style={{ display: "flex", gap: 10, marginTop: "auto", paddingTop: 16 }}
+          style={{ position: "relative", zIndex: 1, display: "flex", gap: 10, marginTop: "auto", paddingTop: 16 }}
           onSubmit={(e) => {
             e.preventDefault();
             submit();

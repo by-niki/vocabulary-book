@@ -37,7 +37,7 @@ export default function HomePage() {
   return (
     <main className="screen">
       <Grain />
-      <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", padding: "30px 24px 24px", minHeight: 0 }}>
+      <div className="gnb-pad-24" style={{ flexGrow: 1, display: "flex", flexDirection: "column", padding: "30px 24px 24px", minHeight: 0 }}>
         <span className="big" style={{ fontSize: 26 }}>{data?.date ?? " "}</span>
 
         <div className={`lane${sleeping ? " still" : ""}`} style={{ height: 150, margin: "28px -24px 0" }}>
