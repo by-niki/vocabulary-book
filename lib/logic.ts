@@ -135,11 +135,17 @@ export async function requeue(id: string) {
   const prog = (await hgetall<Prog>(K.prog))[id];
   if (!prog) return;
   await hset(K.prog, { [id]: { ...prog, done: false, requeued: true } });
+  await resetUnstartedSet();
+}
+async function resetUnstartedSet() {
+  const current = await getJSON<StudySet>(K.set);
+  if (current && current.index === 0) await setJSON(K.set, null);
 }
 export async function undoRequeue(id: string) {
   const prog = (await hgetall<Prog>(K.prog))[id];
   if (!prog) return;
   await hset(K.prog, { [id]: { ...prog, done: true, requeued: false } });
+  await resetUnstartedSet();
 }
 
 import type { Row } from "./types";
@@ -180,4 +186,24 @@ export async function addWords(file: string, rows: Row[]) {
     if (current && current.index === 0) await setJSON(K.set, null);
   }
   return { added, skipped };
+}
+
+export async function getRecords() {
+  const [words, prog] = await Promise.all([getWords(), getProg()]);
+  const done: { id: string; word: string; meaning: string; level: string | null; at: number; added: boolean }[] = [];
+  const review: { id: string; word: string; meaning: string; pass: number; at: number }[] = [];
+  for (const [id, p] of Object.entries(prog)) {
+    const w = words[id];
+    if (!w) continue;
+    if (p.done) done.push({ id, word: w.word, meaning: w.meaning, level: w.level ?? null, at: p.doneAt ?? 0, added: false });
+    else if (p.requeued && p.doneAt) done.push({ id, word: w.word, meaning: w.meaning, level: w.level ?? null, at: p.doneAt, added: true });
+    else if (p.pass > 0) review.push({ id, word: w.word, meaning: w.meaning, pass: p.pass, at: p.missedAt ?? 0 });
+  }
+  done.sort((a, b) => b.at - a.at);
+  review.sort((a, b) => b.at - a.at);
+  const byLevel: Record<string, number> = {};
+  for (const d of done) if (!d.added && d.level) byLevel[d.level] = (byLevel[d.level] ?? 0) + 1;
+  const byBird: Record<string, number> = { ibis: 0, cockatoo: 0, gull: 0, magpie: 0, kookaburra: 0 };
+  for (const r of review) byBird[stageOf(r.pass)] = (byBird[stageOf(r.pass)] ?? 0) + 1;
+  return { done, review, byLevel, byBird };
 }
