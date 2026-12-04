@@ -3,40 +3,63 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CrayonButton, GNB, Grain, Toast } from "../../components/ui";
-import { BirdFace, EmptyState, PassChip, SectionHead, StudyAgain, WordRow, useRecords, useRequeue, type Records } from "../../components/records";
+import { BirdFace, EmptyState, PassChip, SectionHead, StudyAgain, WordRow, rowKey, useRecords, useRequeue, type Dir, type Records } from "../../components/records";
 import type { BirdKey } from "../../lib/birds";
 
 const BIRD_NAMES: Record<string, string> = { ibis: "Bin chicken", cockatoo: "Cockatoo", gull: "Gull", magpie: "Magpie", kookaburra: "Kookaburra" };
 
-function LevelChart({ byLevel }: { byLevel: Record<string, number> }) {
+const LEVEL_FILL: Record<Dir, string> = { enko: "#6E9A5F", koen: "#B7CFAA" };
+
+function Bar({ n, max, fill }: { n: number; max: number; fill: string }) {
+  const h = n ? Math.max(6, Math.round((n / max) * 94)) : 0;
+  const r = Math.min(5, Math.max(1, h - 1));
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 4, height: 116 }}>
+      <span style={{ fontSize: 12, fontWeight: 600 }}>{n}</span>
+      {h > 0 ? (
+        <svg aria-hidden="true" width="22" height={h} style={{ overflow: "visible" }}>
+          {/* Open at the bottom like the design: no stroke along the base */}
+          <path d={`M1 ${h} V${1 + r} Q1 1 ${1 + r} 1 H${21 - r} Q21 1 21 ${1 + r} V${h}`} fill={fill} stroke="#2B2523" strokeWidth="2" strokeLinejoin="round" filter="url(#crayonBtn)" />
+        </svg>
+      ) : (
+        <span aria-hidden="true" style={{ width: 22, height: 2, borderRadius: 2, background: "#BFAA92" }} />
+      )}
+    </div>
+  );
+}
+
+/** Two bars per level: dark green EN→KO, light green KO→EN. */
+function LevelChart({ byLevel }: { byLevel: Records["byLevel"] }) {
   const levels = ["A2", "B1", "B2", "C1", "C2"];
-  if (byLevel.A1) levels.unshift("A1");
-  const max = Math.max(1, ...levels.map((l) => byLevel[l] ?? 0));
-  const label = `Words done by level: ${levels.map((l) => `${l} ${byLevel[l] ?? 0}`).join(", ")}`;
+  if (byLevel.enko.A1 || byLevel.koen.A1) levels.unshift("A1");
+  const n = (d: Dir, l: string) => byLevel[d][l] ?? 0;
+  const max = Math.max(1, ...levels.flatMap((l) => [n("enko", l), n("koen", l)]));
+  const label = `Words done by level: ${levels.map((l) => `${l} English to Korean ${n("enko", l)}, Korean to English ${n("koen", l)}`).join("; ")}`;
   return (
     <div role="img" aria-label={label} style={{ display: "flex", flexDirection: "column" }}>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${levels.length}, minmax(0, 1fr))`, alignItems: "end", padding: "0 4px" }}>
-        {levels.map((l) => {
-          const n = byLevel[l] ?? 0;
-          const h = n ? Math.max(6, Math.round((n / max) * 94)) : 0;
-          return (
-            <div key={l} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 6, height: 116 }}>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>{n}</span>
-              {h > 0 && (
-                <svg aria-hidden="true" width="36" height={h} style={{ overflow: "visible" }}>
-                  {/* Open at the bottom like the design: no stroke along the base */}
-                  <path d={`M1 ${h} V${Math.min(8, h)} Q1 1 8 1 H28 Q35 1 35 ${Math.min(8, h)} V${h}`} fill="#6E9A5F" stroke="#2B2523" strokeWidth="2" strokeLinejoin="round" filter="url(#crayonBtn)" />
-                </svg>
-              )}
-            </div>
-          );
-        })}
+        {levels.map((l) => (
+          <div key={l} style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 4 }}>
+            <Bar n={n("enko", l)} max={max} fill={LEVEL_FILL.enko} />
+            <Bar n={n("koen", l)} max={max} fill={LEVEL_FILL.koen} />
+          </div>
+        ))}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${levels.length}, minmax(0, 1fr))`, padding: "6px 4px 0" }}>
         {levels.map((l) => (
           <span key={l} style={{ fontSize: 13, fontWeight: 700, textAlign: "center" }}>{l}</span>
         ))}
       </div>
+    </div>
+  );
+}
+
+function Legend() {
+  const sw = (c: string) => <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 3, background: c, border: "1.5px solid #2B2523" }} />;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 12, fontWeight: 600, color: "#5a4e48" }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 5 }}>{sw(LEVEL_FILL.enko)}EN→KO</span>
+      <span style={{ display: "flex", alignItems: "center", gap: 5 }}>{sw(LEVEL_FILL.koen)}KO→EN</span>
     </div>
   );
 }
@@ -87,14 +110,17 @@ function DoneTab({ data, setData }: { data: Records; setData: (f: (d: Records | 
   return (
     <>
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <h2 className="label" style={{ margin: 0 }}>BY LEVEL</h2>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <h2 className="label" style={{ margin: 0 }}>BY LEVEL</h2>
+          <Legend />
+        </div>
         <LevelChart byLevel={data.byLevel} />
       </section>
       <div aria-hidden="true" style={{ height: 2, margin: "8px 0 24px", borderRadius: 2, background: "#E2D6C7", flexShrink: 0 }} />
       <section style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <SectionHead title="RECENTLY DONE" count={total} />
         {data.done.slice(0, 4).map((d, i) => (
-          <WordRow key={d.id} word={d.word} meaning={d.meaning} first={i === 0} right={<StudyAgain added={d.added} onClick={() => add(d.id)} />} />
+          <WordRow key={rowKey(d)} word={d.word} meaning={d.meaning} dir={d.dir} first={i === 0} right={<StudyAgain added={d.added} onClick={() => add(d)} />} />
         ))}
         <div style={{ marginTop: 8 }}>
           <CrayonButton href="/records/done" shadow={false} style={{ height: 52, fontSize: 18 }}>See all</CrayonButton>
@@ -120,7 +146,7 @@ function ReviewTab({ data }: { data: Records }) {
   const bird = (k: string) => (
     <div key={k} style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, width: 76 }}>
       <BirdFace kind={k as BirdKey} />
-      <span style={{ position: "absolute", top: -4, right: 2, minWidth: 24, height: 24, padding: "0 6px", borderRadius: 999, background: "#2B2523", color: "#EDE2D5", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <span style={{ position: "absolute", top: -4, right: 2, minWidth: 24, height: 24, padding: "0 6px", borderRadius: 999, background: "#EA6331", color: "#ffffff", boxShadow: "0 0 0 2px #F4EDE4", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
         {data.byBird[k] ?? 0}
       </span>
       <span style={{ fontSize: 12, fontWeight: 400, color: "#5a4e48" }}>{BIRD_NAMES[k]}</span>
@@ -130,7 +156,10 @@ function ReviewTab({ data }: { data: Records }) {
     <>
       <section aria-label="In review by bird" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <h2 className="label" style={{ margin: 0 }}>BY BIRD</h2>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+            <h2 className="label" style={{ margin: 0 }}>BY BIRD</h2>
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#5a4e48" }}>EN→KO + KO→EN</span>
+          </div>
           <button type="button" aria-label="What do the birds mean?" onClick={() => setGuide(true)} style={{ width: 44, height: 44, margin: "-12px -12px -12px 0", display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "none", color: "#5a4e48", cursor: "pointer", padding: 0 }}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.6-2.7 2.6" /><circle cx="12" cy="17" r="0.6" fill="currentColor" /></svg>
           </button>
@@ -144,7 +173,7 @@ function ReviewTab({ data }: { data: Records }) {
       <section style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <SectionHead title="RECENTLY MISSED" count={data.review.length} />
         {data.review.slice(0, 3).map((r, i) => (
-          <WordRow key={r.id} word={r.word} meaning={r.meaning} first={i === 0} right={<PassChip pass={r.pass} />} />
+          <WordRow key={rowKey(r)} word={r.word} meaning={r.meaning} dir={r.dir} first={i === 0} right={<PassChip pass={r.pass} />} />
         ))}
         <div style={{ marginTop: 8 }}>
           <CrayonButton href="/records/review" shadow={false} style={{ height: 52, fontSize: 18 }}>See all</CrayonButton>

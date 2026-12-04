@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Bird, CrayonButton, Frame, Grain } from "../../components/ui";
 import type { BirdKey } from "../../lib/birds";
 
-type Card = { id: string; word: string; stage: BirdKey; next: BirdKey | null };
+type Dir = "enko" | "koen";
+/** prompt = the English word (EN→KO) or the Korean meanings (KO→EN). hint = letters per word, KO→EN only. */
+type Card = { id: string; prompt: string; stage: BirdKey; next: BirdKey | null; hint: number[] | null };
 type StudyState =
   | { state: "none" }
   | { state: "finished"; total: number; done: number; review: number }
@@ -59,13 +61,34 @@ function FitWord({ text, sizes, as: Tag = "h1", style }: { text: string; sizes: 
   );
 }
 
-function Header({ position, total, onClose }: { position: number; total: number; onClose?: () => void }) {
+function Header({ position, total, onClose, hint }: { position: number; total: number; onClose?: () => void; hint?: { on: boolean; toggle: () => void } }) {
+  const count = (
+    <span style={{ fontSize: 14, fontWeight: 800, ...(hint ? { position: "absolute", left: "50%", transform: "translateX(-50%)" } : {}) }}>
+      {position}
+      <span style={{ color: "#a3968c", fontWeight: 600 }}> / {total}</span>
+    </span>
+  );
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 24 }}>
-      <span style={{ fontSize: 14, fontWeight: 800 }}>
-        {position}
-        <span style={{ color: "#a3968c", fontWeight: 600 }}> / {total}</span>
-      </span>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", height: 24 }}>
+      {hint && (
+        <button
+          type="button"
+          aria-label="Show hint: number of letters"
+          aria-pressed={hint.on}
+          // Keep the keyboard open: don't take focus away from the answer field.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={hint.toggle}
+          style={{ height: 32, margin: "-4px 0 -4px -6px", padding: "0 10px 0 8px", display: "flex", alignItems: "center", gap: 5, border: "none", borderRadius: 999, background: hint.on ? "#D9C8B4" : "none", color: "#2B2523", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 18h6" />
+            <path d="M10 21h4" />
+            <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" />
+          </svg>
+          Hint
+        </button>
+      )}
+      {count}
       {onClose && (
         <button type="button" aria-label="Close" onClick={onClose} style={{ width: 44, height: 44, margin: "-10px -10px -10px 0", display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "none", padding: 0, cursor: "pointer" }}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
@@ -101,8 +124,47 @@ function Highlight({ text, word }: { text: string; word: string }) {
   );
 }
 
+/** One dot per letter, a gap between words: "pay back" → ●●● ●●●● */
+function HintDots({ groups }: { groups: number[] }) {
+  const label = groups.length > 1 ? `Hint: ${groups.length} words, ${groups.join(" and ")} letters` : `Hint: ${groups[0]} letters`;
+  return (
+    <span role="img" aria-label={label} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: 16, rowGap: 8, marginTop: 6 }}>
+      {groups.map((n, i) => (
+        <span key={i} style={{ display: "flex", gap: 6 }}>
+          {Array.from({ length: n }, (_, j) => (
+            <span key={j} style={{ width: 11, height: 11, borderRadius: 999, background: "#BFAA92" }} />
+          ))}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** KO→EN front: the Korean meanings, smaller when long. */
+function MeaningPrompt({ text }: { text: string }) {
+  const n = [...text].length;
+  const size = n <= 9 ? 40 : n <= 14 ? 34 : n <= 24 ? 28 : 24;
+  return (
+    <h1 lang="ko" style={{ margin: 0, fontWeight: 800, fontSize: size, lineHeight: 1.25, letterSpacing: -0.5, wordBreak: "keep-all", textWrap: "balance", width: "100%" }}>
+      {text}
+    </h1>
+  );
+}
+
 export default function StudyPage() {
+  return (
+    <Suspense fallback={<main className="screen"><Grain /></main>}>
+      <Study />
+    </Suspense>
+  );
+}
+
+function Study() {
   const router = useRouter();
+  const dir: Dir = useSearchParams().get("dir") === "koen" ? "koen" : "enko";
+  const koen = dir === "koen";
+  const [hintOn, setHintOn] = useState(false);
+  const [other, setOther] = useState<string | null>(null);
   const [s, setS] = useState<StudyState | null>(null);
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -111,12 +173,14 @@ export default function StudyPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
-    const d: StudyState = await fetch("/api/study", { cache: "no-store" }).then((r) => r.json());
+    const d: StudyState = await fetch(`/api/study?dir=${dir}`, { cache: "no-store" }).then((r) => r.json());
     if (d.state === "none") return router.replace("/");
     setS(d);
     setResult(null);
     setAnswer("");
-  }, [router]);
+    setHintOn(false);
+    setOther(null);
+  }, [router, dir]);
   useEffect(() => {
     load();
   }, [load]);
@@ -124,20 +188,26 @@ export default function StudyPage() {
   async function submit() {
     if (!s || s.state !== "card" || !answer.trim() || busy) return;
     setBusy(true);
-    inputRef.current?.blur();
-    const r = await fetch("/api/study/answer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: s.card.id, answer }) }).then((r) => r.json());
-    setResult({ ...r, answer: answer.trim() });
+    const r = await fetch("/api/study/answer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: s.card.id, answer, dir }) }).then((r) => r.json());
     setBusy(false);
+    // Same meaning, different word: not wrong — say so and let them try again (Pass stays).
+    if (r.other) {
+      setOther(r.other);
+      inputRef.current?.focus();
+      return;
+    }
+    inputRef.current?.blur();
+    setResult({ ...r, answer: answer.trim() });
   }
   async function commit(outcome: "done" | "review") {
     if (!s || s.state !== "card" || busy) return;
     setBusy(true);
-    await fetch("/api/study/commit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: s.card.id, outcome }) });
+    await fetch("/api/study/commit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: s.card.id, outcome, dir }) });
     await load();
     setBusy(false);
   }
   async function finish(to: string) {
-    await fetch("/api/study/finish", { method: "POST" });
+    await fetch("/api/study/finish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dir }) });
     router.replace(to);
   }
 
@@ -284,9 +354,10 @@ export default function StudyPage() {
       <Grain />
       <Frame />
       <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", padding: "30px 32px 40px", minHeight: 0 }}>
-        <Header position={position} total={total} onClose={() => setExit(true)} />
-        <div style={{ position: "relative", zIndex: 1, marginTop: "auto", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", flexShrink: 0 }}>
-          <FitWord text={card.word} sizes={[58, 48, 40, 34]} />
+        <Header position={position} total={total} onClose={() => setExit(true)} hint={koen && card.hint ? { on: hintOn, toggle: () => setHintOn((v) => !v) } : undefined} />
+        <div style={{ position: "relative", zIndex: 1, marginTop: "auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, textAlign: "center", flexShrink: 0 }}>
+          {koen ? <MeaningPrompt text={card.prompt} /> : <FitWord text={card.prompt} sizes={[58, 48, 40, 34]} />}
+          {koen && hintOn && card.hint && <HintDots groups={card.hint} />}
         </div>
         <div className="lane front-lane" style={{ height: 130, margin: "40px -17px 0", top: 32, flexShrink: 1, minHeight: 0, zIndex: 0, pointerEvents: "none" }}>
           <div className="walker walk-rl">
@@ -295,26 +366,41 @@ export default function StudyPage() {
         </div>
         <form
           className="kb-lift"
-          style={{ position: "relative", zIndex: 1, display: "flex", gap: 10, marginTop: "auto", paddingTop: 16, ["--kb-gap" as string]: "24px" }}
+          style={{ position: "relative", zIndex: 1, display: "flex", flexWrap: "wrap", gap: 10, marginTop: "auto", paddingTop: 16, ["--kb-gap" as string]: "24px" }}
           onSubmit={(e) => {
             e.preventDefault();
             submit();
           }}
         >
+          {other && (
+            <div role="status" style={{ flexBasis: "100%", marginBottom: 4, display: "flex", gap: 10, alignItems: "flex-start", padding: "12px 14px", borderRadius: 14, background: "#f7f0e7", border: "2px solid #BFAA92" }}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" style={{ flexShrink: 0, marginTop: 1 }} fill="none" stroke="#5a4e48" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 11v6" />
+                <circle cx="12" cy="7.5" r="0.6" fill="#5a4e48" />
+              </svg>
+              <span style={{ fontSize: 14, lineHeight: 1.45, textAlign: "left" }}>
+                <b lang="en" style={{ fontFamily: "var(--serif)", fontWeight: 800 }}>{other}</b> means this too, but this card is a different word. Try again.
+              </span>
+            </div>
+          )}
           <label htmlFor="answer" className="sr-only">Your answer</label>
           <input
             ref={inputRef}
             id="answer"
             type="text"
-            lang="ko"
+            lang={koen ? "en" : "ko"}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
             enterKeyHint="go"
-            placeholder="Type the meaning"
+            placeholder={koen ? "Type the word" : "Type the meaning"}
             value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
+            onChange={(e) => {
+              setAnswer(e.target.value);
+              setOther(null);
+            }}
             className="answer-input"
             style={{ flex: 1, minWidth: 0, height: 64, border: "2.5px solid #2B2523", borderRadius: 16, background: "#f7f0e7", padding: "0 18px", fontSize: 18 }}
           />

@@ -2,24 +2,26 @@
 
 import { useState } from "react";
 import { Grain, Toast } from "../../../components/ui";
-import { BackHeader, EmptyState, SearchBox, StudyAgain, WordRow, matches, useRecords, useRequeue } from "../../../components/records";
+import { BackHeader, DirFilterChips, EmptyState, SearchBox, StudyAgain, WordRow, matches, rowKey, useRecords, useRequeue, type DirFilter } from "../../../components/records";
 
 export default function DoneListPage() {
   const [data, setData] = useRecords();
   const [q, setQ] = useState("");
+  const [f, setF] = useState<DirFilter>("all");
   const { add, undo, toastOpen } = useRequeue(setData);
-  const list = data?.done.filter((d) => matches(q, d)) ?? [];
+  const list = data?.done.filter((d) => (f === "all" || d.dir === f) && matches(q, d)) ?? [];
   return (
     <main className="screen">
       <Grain />
       <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 14, padding: "30px 24px 0", minHeight: 0 }}>
         <BackHeader href="/records" title="Done" count={data?.done.filter((d) => !d.added).length ?? 0} />
         <SearchBox id="searchDone" label="Search done words" value={q} onChange={setQ} />
+        <DirFilterChips value={f} onChange={setF} />
         <section className="no-shrink" aria-label="Done words" style={{ flexGrow: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", margin: "0 -24px", padding: "4px 24px calc(24px + env(safe-area-inset-bottom))", borderTop: "1.5px solid #E2D6C7" }}>
           {data && list.length === 0 &&
-            (q ? <EmptyState title="No matches" text={`Nothing in Done for “${q.trim()}”.`} /> : <EmptyState title="Nothing done yet" text="Get a word right and it lands here." />)}
+            (q || f !== "all" ? <EmptyState title="No matches" text={q ? `Nothing in Done for “${q.trim()}”.` : "Nothing done in this direction yet."} /> : <EmptyState title="Nothing done yet" text="Get a word right and it lands here." />)}
           {list.map((d, i) => (
-            <WordRow key={d.id} word={d.word} meaning={d.meaning} first={i === 0} right={<StudyAgain added={d.added} onClick={() => add(d.id)} />} />
+            <WordRow key={rowKey(d)} word={d.word} meaning={d.meaning} dir={d.dir} first={i === 0} right={<StudyAgain added={d.added} onClick={() => add(d)} />} />
           ))}
         </section>
       </div>

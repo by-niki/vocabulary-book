@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { requeue, undoRequeue } from "../../../../lib/logic";
+import { asDir, requeue, undoRequeue } from "../../../../lib/logic";
 
 export async function POST(req: Request) {
-  const { id, undo } = await req.json();
-  if (undo) await undoRequeue(String(id));
-  else await requeue(String(id));
+  const { id, undo, dir } = await req.json();
+  if (undo) await undoRequeue(asDir(dir), String(id));
+  else await requeue(asDir(dir), String(id));
   return NextResponse.json({ ok: true });
 }
