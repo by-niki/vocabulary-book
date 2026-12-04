@@ -58,16 +58,36 @@ export function prettyDate(d = new Date()): string {
 export function normalize(s: string): string {
   return s.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
 }
+/** Splits on , ; or new lines — but not inside brackets, e.g. "(돈, 비용을) 상환하다" stays one meaning. */
 export function splitMeanings(meaning: string): string[] {
-  return meaning
-    .split(/[,;\n]/)
-    .map((m) => m.trim())
-    .filter(Boolean);
+  const out: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of meaning) {
+    if ("([（［".includes(ch)) depth++;
+    if (")]）］".includes(ch)) depth = Math.max(0, depth - 1);
+    if (depth === 0 && /[,;\n]/.test(ch)) {
+      out.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out.map((m) => m.trim()).filter(Boolean);
+}
+const squash = (s: string) => normalize(s).replace(/\s/g, "");
+/**
+ * Words in brackets are an optional hint: "(비용을) 상환하다" accepts
+ * "상환하다", "비용을 상환하다" and "(비용을) 상환하다".
+ */
+function acceptedForms(m: string): string[] {
+  const without = m.replace(/[(（[［][^)）\]］]*[)）\]］]/g, "");
+  const kept = m.replace(/[()（）[\]［］]/g, "");
+  return [m, without, kept].map(squash).filter(Boolean);
 }
 export function grade(input: string, meaning: string): boolean {
-  const a = normalize(input).replace(/\s/g, "");
+  const a = squash(input);
   if (!a) return false;
-  return splitMeanings(meaning).some((m) => normalize(m).replace(/\s/g, "") === a);
+  return splitMeanings(meaning).some((m) => acceptedForms(m).includes(a));
 }
 
 export async function getSettings(): Promise<Settings> {
