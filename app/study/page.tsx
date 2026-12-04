@@ -183,7 +183,7 @@ export default function StudyPage() {
     return (
       <main className="screen">
         <Grain />
-        <Frame color={accent} width={6} />
+        <Frame color={accent} />
         {ok && <Confetti />}
         <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", padding: "30px 32px 40px", minHeight: 0 }}>
           <Header position={position} total={total} onClose={() => setExit(true)} />
