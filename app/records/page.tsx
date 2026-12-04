@@ -24,7 +24,8 @@ function LevelChart({ byLevel }: { byLevel: Record<string, number> }) {
               <span style={{ fontSize: 13, fontWeight: 600 }}>{n}</span>
               {h > 0 && (
                 <svg aria-hidden="true" width="36" height={h} style={{ overflow: "visible" }}>
-                  <rect x="1" y="1" width="34" height={h - 2} rx="7" fill="#6E9A5F" stroke="#2B2523" strokeWidth="2" filter="url(#crayonBtn)" />
+                  {/* Open at the bottom like the design: no stroke along the base */}
+                  <path d={`M1 ${h} V${Math.min(8, h)} Q1 1 8 1 H28 Q35 1 35 ${Math.min(8, h)} V${h}`} fill="#6E9A5F" stroke="#2B2523" strokeWidth="2" strokeLinejoin="round" filter="url(#crayonBtn)" />
                 </svg>
               )}
             </div>
