@@ -25,7 +25,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="screen">
+    <main className="screen fit-visible">
       <Grain />
       <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", padding: "30px 24px 20px", minHeight: 0 }}>
         <div className="lane" style={{ height: 150, margin: "16px -24px 0", flexShrink: 1, minHeight: 0 }}>
@@ -42,8 +42,7 @@ export default function LoginPage() {
         </div>
 
         <form
-          className="kb-lift"
-          style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12, paddingTop: 24, ["--kb-gap" as string]: "8px" }}
+          style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12, paddingTop: 24 }}
           onSubmit={(e) => {
             e.preventDefault();
             submit();

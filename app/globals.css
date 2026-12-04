@@ -34,6 +34,8 @@ a { color: var(--ink); }
 /* Keyboard open: keep the screen pinned to what's visible (no Safari page shift) */
 .kb-open .screen { transform: translateY(var(--vv-top, 0px)); }
 /* Inputs ride above the keyboard; --kb-gap = space already below them */
+/* Login keeps the old behaviour: the whole screen shrinks to the space above the keyboard */
+.kb-open .screen.fit-visible { height: calc(var(--app-h) - var(--kb, 0px)); }
 .kb-lift { transition: transform .22s ease-out; }
 .kb-open .kb-lift { transform: translateY(calc(-1 * max(0px, var(--kb, 0px) - var(--kb-gap, 0px)))); }
 .screen > .grain, .screen > .frame { position: absolute; }
