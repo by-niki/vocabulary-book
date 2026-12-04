@@ -31,21 +31,48 @@ export function CrayonDefs() {
   );
 }
 
-/** Keeps --app-h equal to the visible height so the input rides above the keyboard. */
+/**
+ * Keyboard handling (iOS Safari + Android):
+ * - --app-h stays at the full screen height, so the card frame does not shrink;
+ *   the keyboard simply covers the bottom of it.
+ * - --kb is the keyboard height; elements with .kb-lift move up by it.
+ * - --vv-top cancels Safari's page shift when it pans to the focused input.
+ */
 export function ViewportHeight() {
   useEffect(() => {
     const vv = window.visualViewport;
-    const set = () => {
-      const h = vv ? vv.height : window.innerHeight;
-      document.documentElement.style.setProperty("--app-h", `${h}px`);
-      if (vv) window.scrollTo(0, 0);
+    const root = document.documentElement;
+    let full = window.innerHeight;
+    const typing = () => {
+      const el = document.activeElement as HTMLElement | null;
+      return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
     };
+    const set = () => {
+      // Only re-measure the full height while no keyboard can be open.
+      if (!typing() || window.innerHeight > full) full = window.innerHeight;
+      const vh = vv ? vv.height : full;
+      const top = vv ? vv.offsetTop : 0;
+      const kb = Math.max(0, Math.round(full - vh - top));
+      const open = kb > 80;
+      root.style.setProperty("--app-h", `${full}px`);
+      root.style.setProperty("--kb", `${open ? kb : 0}px`);
+      root.style.setProperty("--vv-top", `${open ? top : 0}px`);
+      root.classList.toggle("kb-open", open);
+      if (window.scrollY) window.scrollTo(0, 0);
+    };
+    const onOut = () => setTimeout(set, 50);
     set();
     vv?.addEventListener("resize", set);
+    vv?.addEventListener("scroll", set);
     window.addEventListener("resize", set);
+    document.addEventListener("focusin", set);
+    document.addEventListener("focusout", onOut);
     return () => {
       vv?.removeEventListener("resize", set);
+      vv?.removeEventListener("scroll", set);
       window.removeEventListener("resize", set);
+      document.removeEventListener("focusin", set);
+      document.removeEventListener("focusout", onOut);
     };
   }, []);
   return null;

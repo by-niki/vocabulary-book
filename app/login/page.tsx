@@ -42,7 +42,8 @@ export default function LoginPage() {
         </div>
 
         <form
-          style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12, paddingTop: 24 }}
+          className="kb-lift"
+          style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12, paddingTop: 24, ["--kb-gap" as string]: "8px" }}
           onSubmit={(e) => {
             e.preventDefault();
             submit();
