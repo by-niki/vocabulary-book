@@ -294,7 +294,8 @@ export default function StudyPage() {
           </div>
         </div>
         <form
-          style={{ position: "relative", zIndex: 1, display: "flex", gap: 10, marginTop: "auto", paddingTop: 16 }}
+          className="kb-lift"
+          style={{ position: "relative", zIndex: 1, display: "flex", gap: 10, marginTop: "auto", paddingTop: 16, ["--kb-gap" as string]: "24px" }}
           onSubmit={(e) => {
             e.preventDefault();
             submit();

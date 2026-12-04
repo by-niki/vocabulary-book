@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Bird, CrayonButton, Grain } from "../../components/ui";
+import { Bird, Grain } from "../../components/ui";
 
 export default function LoginPage() {
   const [code, setCode] = useState("");
@@ -25,7 +25,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="screen">
+    <main className="screen fit-visible">
       <Grain />
       <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", padding: "30px 24px 20px", minHeight: 0 }}>
         <div className="lane" style={{ height: 150, margin: "16px -24px 0", flexShrink: 1, minHeight: 0 }}>
@@ -100,9 +100,6 @@ export default function LoginPage() {
               Wrong password. Try again.
             </p>
           )}
-          <CrayonButton type="submit" fill="#DDA5AC" large disabled={code.length !== 4 || busy}>
-            Enter
-          </CrayonButton>
         </form>
       </div>
     </main>
