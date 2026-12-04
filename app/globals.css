@@ -98,7 +98,7 @@ a { color: var(--ink); }
 .gnb-pad { padding-bottom: var(--gnb-space) !important; }
 .gnb-pad-24 { padding-bottom: calc(var(--gnb-space) + 24px) !important; }
 /* Rows in a scrolling column must not squash (dividers collapsed to 0 on short screens) */
-.gnb-pad > * { flex-shrink: 0; }
+.gnb-pad > *, .no-shrink > * { flex-shrink: 0; }
 /* Sub-pages without a GNB (See all, Upload history): toast sits near the bottom */
 .screen:not(:has(.gnb-wrap)) .toast { bottom: calc(28px + env(safe-area-inset-bottom)); }
 .gnb { position: relative; isolation: isolate; display: flex; align-items: center; gap: 6px; padding: 6px; }
