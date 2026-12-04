@@ -86,7 +86,7 @@ export function Grain() {
   );
 }
 
-export function Frame({ color = "#2B2523", width = 2 }: { color?: string; width?: number }) {
+export function Frame({ color = "#2B2523", width = 2.5 }: { color?: string; width?: number }) {
   return (
     <div className="frame" aria-hidden="true">
       <svg>
