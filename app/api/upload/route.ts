@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addWords, getUploads, type Row } from "../../../lib/logic";
+import { addWords, getUploads, getWords, type Row } from "../../../lib/logic";
 
 export async function POST(req: Request) {
   const { file, rows } = (await req.json()) as { file: string; rows: Row[] };
@@ -8,5 +8,6 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  return NextResponse.json({ uploads: await getUploads() });
+  const [uploads, words] = await Promise.all([getUploads(), getWords()]);
+  return NextResponse.json({ uploads, total: Object.keys(words ?? {}).length });
 }
