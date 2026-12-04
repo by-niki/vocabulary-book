@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BIRDS, type BirdKey } from "../lib/birds";
 
 /** Shared SVG filters for the crayon look. Rendered once in the layout. */
@@ -224,6 +224,45 @@ export function Toast({ kind = "ok", title, sub, action }: { kind?: "ok" | "erro
         {sub && <span className="sub">{sub}</span>}
       </span>
       {action}
+    </div>
+  );
+}
+
+/**
+ * Turns "waiting" into "show the loader": only after `delay` ms (fast loads never flash),
+ * and once shown it stays at least `min` ms so it doesn't blink.
+ */
+export function useDelayedFlag(active: boolean, delay = 400, min = 600) {
+  const [shown, setShown] = useState(false);
+  const since = useRef(0);
+  useEffect(() => {
+    if (active && !shown) {
+      const t = setTimeout(() => {
+        since.current = Date.now();
+        setShown(true);
+      }, delay);
+      return () => clearTimeout(t);
+    }
+    if (!active && shown) {
+      const t = setTimeout(() => setShown(false), Math.max(0, min - (Date.now() - since.current)));
+      return () => clearTimeout(t);
+    }
+  }, [active, shown, delay, min]);
+  return shown;
+}
+
+/** The egg rocking on its base + three dots (design ⑨). */
+export function EggLoader({ size = 80, label = "Loading" }: { size?: number; label?: string }) {
+  return (
+    <div role="status" aria-label={label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: Math.round(size * 0.22) }}>
+      <div className="rock" aria-hidden="true">
+        <Bird kind="egg" width={size} />
+      </div>
+      <div aria-hidden="true" style={{ display: "flex", gap: 8 }}>
+        <span className="dot" />
+        <span className="dot" style={{ animationDelay: ".2s" }} />
+        <span className="dot" style={{ animationDelay: ".4s" }} />
+      </div>
     </div>
   );
 }

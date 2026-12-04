@@ -11,11 +11,13 @@ export type Records = { done: DoneItem[]; review: ReviewItem[]; byLevel: Record<
 /** The same word can be done in both directions, so rows are keyed by direction + id. */
 export const rowKey = (x: { id: string; dir: Dir }) => `${x.dir}:${x.id}`;
 
-export function useRecords() {
-  const [data, setData] = useState<Records | null>(null);
+/** Records come pre-filled from the server page; fetch only if none were passed. */
+export function useRecords(initial?: Records) {
+  const [data, setData] = useState<Records | null>(initial ?? null);
   useEffect(() => {
+    if (initial) return;
     fetch("/api/records", { cache: "no-store" }).then((r) => r.json()).then(setData);
-  }, []);
+  }, [initial]);
   return [data, setData] as const;
 }
 
