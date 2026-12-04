@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Bird, CrayonButton, Grain } from "../../components/ui";
+import { Bird, Grain } from "../../components/ui";
 
 export default function LoginPage() {
   const [code, setCode] = useState("");
@@ -100,9 +100,6 @@ export default function LoginPage() {
               Wrong password. Try again.
             </p>
           )}
-          <CrayonButton type="submit" fill="#DDA5AC" large disabled={code.length !== 4 || busy}>
-            Enter
-          </CrayonButton>
         </form>
       </div>
     </main>
