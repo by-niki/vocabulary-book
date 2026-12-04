@@ -25,11 +25,6 @@ function WordPractice({ h }: { h: DirHome }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <span className="label">ENGLISH TO KOREAN</span>
         <h1 className="big" style={{ fontSize: 32, lineHeight: 1.1 }}>Word practice</h1>
-        {h.state === "resume" && (
-          <span style={{ fontSize: 14, fontWeight: 600, color: "#5a4e48" }}>
-            {(h.total ?? 0) - (h.left ?? 0)} of {h.total} done
-          </span>
-        )}
       </div>
       <div style={{ marginTop: 24 }}>
         {h.state === "caughtup" ? (
