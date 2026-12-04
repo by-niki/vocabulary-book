@@ -34,7 +34,7 @@ export default function HistoryPage() {
         <h1 className="big" style={{ fontSize: 26, marginTop: -4 }}>Upload history</h1>
         {/* Total words in the word bank */}
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.6, color: "#5a4e48" }}>TOTAL</span>
+          <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.6, color: "#5a4e48" }}>TOTAL WORDS</span>
           <span style={{ fontSize: 13, fontWeight: 700, color: "#5a4e48" }}>{total ?? ""}</span>
         </div>
         <section className="no-shrink" style={{ flexGrow: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column", borderTop: "1.5px solid #E2D6C7", margin: "0 -24px", padding: "4px 24px calc(24px + env(safe-area-inset-bottom))" }}>
