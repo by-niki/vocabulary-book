@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GNB, Grain } from "../../../components/ui";
+import { Grain } from "../../../components/ui";
 import { BackHeader, EmptyState, PassChip, SearchBox, WordRow, matches, useRecords } from "../../../components/records";
 
 export default function ReviewListPage() {
@@ -14,7 +14,7 @@ export default function ReviewListPage() {
       <div style={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 14, padding: "30px 24px 0", minHeight: 0 }}>
         <BackHeader href="/records?tab=review" title="In review" count={data?.review.length ?? 0} />
         <SearchBox id="searchReview" label="Search words in review" value={q} onChange={setQ} />
-        <section className="gnb-pad" aria-label="Words in review" style={{ flexGrow: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", margin: "0 -24px", padding: "4px 24px 24px", borderTop: "1.5px solid #E2D6C7" }}>
+        <section aria-label="Words in review" style={{ flexGrow: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", margin: "0 -24px", padding: "4px 24px calc(24px + env(safe-area-inset-bottom))", borderTop: "1.5px solid #E2D6C7" }}>
           {data && list.length === 0 &&
             (q ? <EmptyState title="No matches" text={`Nothing in review for “${q.trim()}”.`} /> : <EmptyState title="Nothing to review" text="Words you miss show up here, each with its bird." />)}
           {list.map((r, i) => (
@@ -22,7 +22,6 @@ export default function ReviewListPage() {
           ))}
         </section>
       </div>
-      <GNB />
     </main>
   );
 }

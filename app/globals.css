@@ -99,6 +99,8 @@ a { color: var(--ink); }
 .gnb-pad-24 { padding-bottom: calc(var(--gnb-space) + 24px) !important; }
 /* Rows in a scrolling column must not squash (dividers collapsed to 0 on short screens) */
 .gnb-pad > * { flex-shrink: 0; }
+/* Sub-pages without a GNB (See all, Upload history): toast sits near the bottom */
+.screen:not(:has(.gnb-wrap)) .toast { bottom: calc(28px + env(safe-area-inset-bottom)); }
 .gnb { position: relative; isolation: isolate; display: flex; align-items: center; gap: 6px; padding: 6px; }
 .gnb > svg.bg { position: absolute; left: 1.5px; top: 1.5px; width: calc(100% - 3px); height: calc(100% - 3px); overflow: visible; z-index: -1; pointer-events: none; }
 .gnb a { display: flex; align-items: center; justify-content: center; gap: 6px; height: 50px; width: 54px; border-radius: 999px; text-decoration: none; color: var(--ink2); font-weight: 600; font-size: 14px; }

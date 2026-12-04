@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { GNB, Grain } from "../../../components/ui";
+import { Grain } from "../../../components/ui";
 
 type Upload = { file: string; added: number; skipped: number; at: number };
 const when = (t: number) =>
@@ -23,7 +23,7 @@ export default function HistoryPage() {
           </Link>
         </div>
         <h1 className="big" style={{ fontSize: 26, marginTop: -4 }}>Upload history</h1>
-        <section className="gnb-pad" style={{ flexGrow: 1, minHeight: 0, overflowY: "auto", borderTop: "1.5px solid #E2D6C7", margin: "0 -24px", padding: "4px 24px 24px" }}>
+        <section style={{ flexGrow: 1, minHeight: 0, overflowY: "auto", borderTop: "1.5px solid #E2D6C7", margin: "0 -24px", padding: "4px 24px calc(24px + env(safe-area-inset-bottom))" }}>
           {uploads?.length === 0 && <p style={{ color: "#5a4e48", fontSize: 14 }}>No uploads yet.</p>}
           {uploads?.map((u, i) => (
             <div key={u.at} style={{ display: "flex", flexDirection: "column", gap: 3, padding: "12px 0", borderTop: i ? "1.5px solid #E2D6C7" : undefined }}>
@@ -34,7 +34,6 @@ export default function HistoryPage() {
           ))}
         </section>
       </div>
-      <GNB />
     </main>
   );
 }
