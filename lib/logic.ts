@@ -1,4 +1,5 @@
 import { getJSON, setJSON, hgetall, hset } from "./store";
+import { profilePrefix } from "./profiles";
 import { stageOf, nextStage, STAGES } from "./stages";
 export { stageOf, nextStage, STAGES };
 
@@ -9,18 +10,18 @@ export const DIRS: Dir[] = ["enko", "koen"];
 export const asDir = (v: unknown): Dir => (v === "koen" ? "koen" : "enko");
 
 /**
- * Every storage key is built here. When accounts come, prefix the user id in this
- * one function (e.g. `${userId}:${name}`) and every read/write follows.
+ * Every storage key is built here, prefixed with the current profile
+ * (the first profile, "main", keeps the original un-prefixed keys).
  */
-function key(name: string): string {
-  return name;
+async function key(name: string): Promise<string> {
+  return `${await profilePrefix()}${name}`;
 }
 const K = {
-  words: key("words"),
+  words: () => key("words"),
   prog: (d: Dir) => key(`prog:${d}`),
   set: (d: Dir) => key(`set:${d}`),
-  uploads: key("uploads"),
-  settings: key("settings"),
+  uploads: () => key("uploads"),
+  settings: () => key("settings"),
 };
 
 export type Word = {
@@ -136,14 +137,14 @@ export function otherWordWithSameMeaning(input: string, card: Word, words: Recor
 }
 
 export async function getSettings(): Promise<Settings> {
-  return (await getJSON<Settings>(K.settings)) ?? { perSet: 20 };
+  return (await getJSON<Settings>(await K.settings())) ?? { perSet: 20 };
 }
 export async function setSettings(s: Settings) {
-  await setJSON(K.settings, s);
+  await setJSON(await K.settings(), s);
 }
-export const getWords = () => hgetall<Word>(K.words);
-export const getProg = (d: Dir) => hgetall<Prog>(K.prog(d));
-export const getUploads = async () => (await getJSON<Upload[]>(K.uploads)) ?? [];
+export const getWords = async () => hgetall<Word>(await K.words());
+export const getProg = async (d: Dir) => hgetall<Prog>(await K.prog(d));
+export const getUploads = async () => (await getJSON<Upload[]>(await K.uploads())) ?? [];
 
 function buildIds(words: Record<string, Word>, prog: Record<string, Prog>, perSet: number, day: string): string[] {
   const reviews = Object.entries(prog)
@@ -162,7 +163,7 @@ function buildIds(words: Record<string, Word>, prog: Record<string, Prog>, perSe
 /** Returns the current set, building a new one when needed. null = nothing to study. */
 export async function ensureSet(d: Dir): Promise<StudySet | null> {
   const day = today();
-  const current = await getJSON<StudySet>(K.set(d));
+  const current = await getJSON<StudySet>(await K.set(d));
   // An unfinished set that has been started stays fixed until it ends.
   if (current && current.index > 0) return current;
   // A finished set waits for /finish so the "set complete" screen can show.
@@ -171,45 +172,45 @@ export async function ensureSet(d: Dir): Promise<StudySet | null> {
   const [words, prog, settings] = await Promise.all([getWords(), getProg(d), getSettings()]);
   const ids = buildIds(words, prog, settings.perSet, day);
   const set = ids.length ? { ids, index: 0, date: day, results: {} } : null;
-  await setJSON(K.set(d), set);
+  await setJSON(await K.set(d), set);
   return set;
 }
 
 export async function finishSet(d: Dir) {
-  const current = await getJSON<StudySet>(K.set(d));
-  if (current && current.index >= current.ids.length) await setJSON(K.set(d), null);
+  const current = await getJSON<StudySet>(await K.set(d));
+  if (current && current.index >= current.ids.length) await setJSON(await K.set(d), null);
 }
 
 export async function commit(d: Dir, id: string, outcome: "done" | "review") {
-  const set = await getJSON<StudySet>(K.set(d));
+  const set = await getJSON<StudySet>(await K.set(d));
   if (!set || set.ids[set.index] !== id) return set;
-  const prog = (await hgetall<Prog>(K.prog(d)))[id] ?? { pass: 0, done: false };
+  const prog = (await hgetall<Prog>(await K.prog(d)))[id] ?? { pass: 0, done: false };
   const now = Date.now();
   const next: Prog =
     outcome === "done"
       ? { ...prog, done: true, doneAt: now, requeued: false }
       : { ...prog, pass: prog.pass + 1, done: false, missedAt: now, due: addDays(today(), 1), requeued: false };
-  await hset(K.prog(d), { [id]: next });
+  await hset(await K.prog(d), { [id]: next });
   set.results[id] = outcome;
   set.index += 1;
-  await setJSON(K.set(d), set);
+  await setJSON(await K.set(d), set);
   return set;
 }
 
 export async function requeue(d: Dir, id: string) {
-  const prog = (await hgetall<Prog>(K.prog(d)))[id];
+  const prog = (await hgetall<Prog>(await K.prog(d)))[id];
   if (!prog) return;
-  await hset(K.prog(d), { [id]: { ...prog, done: false, requeued: true } });
+  await hset(await K.prog(d), { [id]: { ...prog, done: false, requeued: true } });
   await resetUnstartedSet(d);
 }
 async function resetUnstartedSet(d: Dir) {
-  const current = await getJSON<StudySet>(K.set(d));
-  if (current && current.index === 0) await setJSON(K.set(d), null);
+  const current = await getJSON<StudySet>(await K.set(d));
+  if (current && current.index === 0) await setJSON(await K.set(d), null);
 }
 export async function undoRequeue(d: Dir, id: string) {
-  const prog = (await hgetall<Prog>(K.prog(d)))[id];
+  const prog = (await hgetall<Prog>(await K.prog(d)))[id];
   if (!prog) return;
-  await hset(K.prog(d), { [id]: { ...prog, done: true, requeued: false } });
+  await hset(await K.prog(d), { [id]: { ...prog, done: true, requeued: false } });
   await resetUnstartedSet(d);
 }
 
@@ -240,12 +241,12 @@ export async function addWords(file: string, rows: Row[]) {
       createdAt: base + i,
     };
   });
-  await hset(K.words, entries);
+  await hset(await K.words(), entries);
   const added = Object.keys(entries).length;
   if (added > 0) {
     const uploads = await getUploads();
     uploads.unshift({ file, added, skipped, at: base });
-    await setJSON(K.uploads, uploads.slice(0, 50));
+    await setJSON(await K.uploads(), uploads.slice(0, 50));
     // A set built before the upload but not started yet should pick up new words.
     for (const d of DIRS) await resetUnstartedSet(d);
   }

@@ -11,7 +11,7 @@ type ToastState = { kind: "ok" | "error" | "info"; title: string; sub?: string }
 const shortDate = (t: number) => new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", day: "numeric", month: "short" }).format(t);
 const divider = <div aria-hidden="true" style={{ height: 2, margin: "-4px 0", borderRadius: 2, background: "#E2D6C7" }} />;
 
-export default function MyClient({ initial }: { initial: { uploads: Upload[]; perSet: number } }) {
+export default function MyClient({ initial }: { initial: { uploads: Upload[]; perSet: number; profile: string } }) {
   const [uploads, setUploads] = useState<Upload[]>(initial.uploads);
   const [perSet, setPerSet] = useState<number | null>(initial.perSet);
   const [toast, setToast] = useState<ToastState>(null);
@@ -146,6 +146,14 @@ export default function MyClient({ initial }: { initial: { uploads: Upload[]; pe
             <button type="button" aria-label="More words per set" style={stepBtn} onClick={() => changePerSet(5)}>+</button>
           </div>
         </div>
+        {divider}
+        <Link href="/profiles" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 48, textDecoration: "none" }}>
+          <span style={{ fontSize: 15, fontWeight: 600 }}>Profile</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: "#5a4e48" }}>
+            {initial.profile} · Switch
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5a4e48" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+          </span>
+        </Link>
       </div>
       {toast && <Toast kind={toast.kind} title={toast.title} sub={toast.sub} />}
       <GNB />
